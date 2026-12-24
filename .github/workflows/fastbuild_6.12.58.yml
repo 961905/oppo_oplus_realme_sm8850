@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       ksu_type:
-        description: 'KernelSU分支(BakaSU/SukiSU Ultra/KernelSU Next/KSU(原版)/无内置KSU,默认BakaSU)'
+        description: 'KernelSU分支(BakaSU/SukiSU-Nova/KernelSU Next/KSU(原版)/无内置KSU,默认BakaSU)'
         required: true
         type: choice
         default: 'bakasu'
@@ -80,6 +80,11 @@ on:
         required: true
         type: boolean
         default: 'true'
+      unicode_bypass:
+        description: '是否应用Unicode零宽字符绕过修复补丁(修复fs/unicode中零宽字符被规范化处理导致的检测绕过问题)'
+        required: true
+        type: boolean
+        default: 'false'
       ccache_update:
         description: '更新ccache缓存(将本次编译生成的ccache缓存覆盖至仓库缓存，在更改编译配置、源码或需要刷新缓存时开启)'
         required: true
@@ -255,7 +260,15 @@ jobs:
         run: |
           # 进入内核工作目录
           cd kernel_workspace
-          if [[ ${{ github.event.inputs.ksu_type }} == "sukisu" || ${{ github.event.inputs.ksu_type }} == "bakasu" ]]; then
+          if [[ ${{ github.event.inputs.ksu_type }} == "sukisu" ]]; then
+            echo "正在配置SukiSU-Nova（SukiSU Ultra 上游已停止维护，SukiSU-Nova 兼容 SukiSU 管理器）..."
+            SUKISU_NOVA_TAG="v3.0.0"
+            curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh" | bash -s "$SUKISU_NOVA_TAG"
+            cd ./KernelSU
+            git fetch --depth=1 origin "refs/tags/$SUKISU_NOVA_TAG"
+            git checkout --detach "refs/tags/$SUKISU_NOVA_TAG"
+            echo ">>> SukiSU-Nova 固定标签: $SUKISU_NOVA_TAG ($(git rev-parse --short HEAD))"
+          elif [[ ${{ github.event.inputs.ksu_type }} == "bakasu" ]]; then
             echo "正在配置BakaSU（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
             BAKASU_COMMIT="10cada74698ccf7eed04d0e38bc7d624e5f54395"
             curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/sync-susfs/kernel/setup.sh" | bash -s "$BAKASU_COMMIT"
@@ -394,6 +407,11 @@ jobs:
           cd common
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/cve-2026-43499-rtmutex-6.12.patch
           patch -p1 -F 3 < cve-2026-43499-rtmutex-6.12.patch
+          # 应用 Unicode 零宽字符绕过修复补丁
+          if [[ "${{ github.event.inputs.unicode_bypass }}" == "true" ]]; then
+            wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/unicode_bypass_fix_6.1%2B.patch -O unicode_bypass_fix.patch
+            patch -p1 -F 3 < unicode_bypass_fix.patch
+          fi
           
       - name: 启用网络功能增强优化配置
         if: inputs.better_net
@@ -726,7 +744,7 @@ jobs:
             exit 1
           fi
           if [[ ${{ github.event.inputs.ksu_type }} == "sukisu" ]]; then
-            KSU_TYPENAME="SukiSU"
+            KSU_TYPENAME="SukiSU-Nova"
           elif [[ ${{ github.event.inputs.ksu_type }} == "bakasu" ]]; then
             KSU_TYPENAME="BakaSU"
           elif [[ ${{ github.event.inputs.ksu_type }} == "ksunext" ]]; then
