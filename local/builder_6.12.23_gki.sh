@@ -450,6 +450,19 @@ export KCFLAGS
 source "./_setup_env.sh" 2>/dev/null || true
 echo "KCFLAGS=$KCFLAGS"
 
+# 为 KSU preinit runner 安装 UAPI 头文件（否则 preinit.o 不编译，susfs 补丁注入 exec.c 的符号将链接失败）
+make -j$(nproc --all) \
+    LLVM=1 \
+    ARCH=arm64 \
+    CROSS_COMPILE=aarch64-linux-gnu- \
+    CC="$CLANG_DIR/clang" \
+    HOSTCC="$CLANG_DIR/clang" \
+    LD=ld.lld \
+    HOSTLD=ld.lld \
+    OBJCOPY="llvm-objcopy" \
+    O=out \
+    headers_install
+
 make -j$(nproc --all) \
     LLVM=1 \
     ARCH=arm64 \
