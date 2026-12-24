@@ -33,6 +33,8 @@ read -p "是否启用Re-Kernel？(y/n，默认：n): " APPLY_REKERNEL
 APPLY_REKERNEL=${APPLY_REKERNEL:-n}
 read -p "是否启用内核级基带保护？(y/n，默认：y): " APPLY_BBG
 APPLY_BBG=${APPLY_BBG:-y}
+read -p "是否应用 Unicode 零宽字符绕过修复补丁？(y/n，默认：n): " APPLY_UNICODE_BYPASS
+APPLY_UNICODE_BYPASS=${APPLY_UNICODE_BYPASS:-n}
 
 if [[ "$KSU_BRANCH" == "y" || "$KSU_BRANCH" == "Y" ]]; then
   KSU_TYPE="SukiSU-Nova"
@@ -251,6 +253,13 @@ cd common
 wget https://github.com/cctv18/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/cve-2026-43499-rtmutex-6.12.patch
 patch -p1 -F 3 < cve-2026-43499-rtmutex-6.12.patch
 cd ..
+# 应用 Unicode 零宽字符绕过修复补丁
+if [[ "$APPLY_UNICODE_BYPASS" == "y" || "$APPLY_UNICODE_BYPASS" == "Y" ]]; then
+  cd common
+  wget https://github.com/961905/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/unicode_bypass_fix_6.1%2B.patch -O unicode_bypass_fix.patch
+  patch -p1 -F 3 < unicode_bypass_fix.patch
+  cd ..
+fi
 
 # 6.12内核Rust配置
 echo "CONFIG_RUST=y" >> ./common/arch/arm64/configs/gki_defconfig
