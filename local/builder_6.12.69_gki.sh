@@ -135,13 +135,13 @@ echo "CONFIG_LOCALVERSION_AUTO=n" >> ./common/arch/arm64/configs/gki_defconfig
 
 # ===== 拉取 KSU 并设置版本号 =====
 if [[ "$KSU_BRANCH" == "y" || "$KSU_BRANCH" == "Y" ]]; then
-  echo ">>> 拉取 SukiSU-Nova 并设置版本（SukiSU Ultra 上游已停止维护，SukiSU-Nova 兼容 SukiSU 管理器）..."
-  SUKISU_NOVA_TAG="v3.0.0"
-  curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh" | bash -s "$SUKISU_NOVA_TAG"
+  echo ">>> 拉取 SukiSU-Nova 并设置版本（SukiSU Ultra 上游已停止维护，SukiSU-Nova 兼容 SukiSU 管理器；使用 builtin 分支以支持内核内置编译）..."
+  SUKISU_NOVA_COMMIT="4bec532dd447e2852aa8932afa768255350c103a"
+  curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" | bash -s "$SUKISU_NOVA_COMMIT"
   cd KernelSU
-  git fetch --depth=1 origin "refs/tags/$SUKISU_NOVA_TAG"
-  git checkout --detach "refs/tags/$SUKISU_NOVA_TAG"
-  echo ">>> SukiSU-Nova 固定标签: $SUKISU_NOVA_TAG ($(git rev-parse --short HEAD))"
+  git fetch --depth=1 origin "$SUKISU_NOVA_COMMIT"
+  git checkout --detach "$SUKISU_NOVA_COMMIT"
+  echo ">>> SukiSU-Nova 固定提交: $(git rev-parse --short HEAD)"
   cd ..
 elif [[ $KSU_BRANCH == [rR] ]]; then
   echo ">>> 拉取 BakaSU 并设置版本（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."

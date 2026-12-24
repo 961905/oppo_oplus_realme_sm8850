@@ -135,8 +135,8 @@ echo "CONFIG_LOCALVERSION_AUTO=n" >> ./common/arch/arm64/configs/gki_defconfig
 
 # ===== 拉取 KSU 并设置版本号 =====
 if [[ "$KSU_BRANCH" == "y" || "$KSU_BRANCH" == "Y" ]]; then
-  echo ">>> 拉取 SukiSU-Nova 并设置版本（SukiSU Ultra 上游已停止维护，SukiSU-Nova 兼容 SukiSU 管理器）..."
-  curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh" | bash -s v3.0.0
+  echo ">>> 拉取 SukiSU-Nova 并设置版本（SukiSU Ultra 上游已停止维护，SukiSU-Nova 兼容 SukiSU 管理器；使用 builtin 分支以支持内核内置编译）..."
+  curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" | bash -s 4bec532dd447e2852aa8932afa768255350c103a
   echo 'CONFIG_KSU_FULL_NAME_FORMAT="%TAG_NAME%-%COMMIT_SHA%@cctv18"' >> ./common/arch/arm64/configs/gki_defconfig
 elif [[ $KSU_BRANCH == [rR] ]]; then
   echo ">>> 拉取 BakaSU 并设置版本（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
