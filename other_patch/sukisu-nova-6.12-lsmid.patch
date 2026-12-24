@@ -1,3 +1,23 @@
+diff --git a/kernel/Makefile b/kernel/Makefile
+index bbbcbde..5d5cb15 100644
+--- a/kernel/Makefile
++++ b/kernel/Makefile
+@@ -4,11 +4,10 @@ ksu-y := ksu_main.o
+ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
+ ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
+ 
+-ifeq ($(filter /%,$(src)),)
+-KSU_KERNEL_DIR := $(srctree)/$(src)
+-else
+-KSU_KERNEL_DIR := $(src)
+-endif
++## Resolve the real source dir via this Makefile's own path: drivers/kernelsu
++## is a symlink, and $(src)/$(srctree) arithmetic breaks under O= builds
++## (runner.c target would point at a non-existent relative path).
++KSU_KERNEL_DIR := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+ 
+ ifeq ($(CONFIG_KSU_SUSFS), y)
+ ## As we are building gki only, no KBUILD_EXTMOD is needed
 diff --git a/kernel/hook/lsm_hook.c b/kernel/hook/lsm_hook.c
 index cf05225..a696cc0 100644
 --- a/kernel/hook/lsm_hook.c
