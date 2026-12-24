@@ -268,6 +268,10 @@ jobs:
             git fetch --depth=1 origin "$SUKISU_NOVA_COMMIT"
             git checkout --detach "$SUKISU_NOVA_COMMIT"
             echo ">>> SukiSU-Nova 固定提交: $(git rev-parse --short HEAD)"
+            cd ..
+            # 6.12 内核 security_add_hooks 第三参数为 const struct lsm_id *，补丁兼容
+            wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/sukisu-nova-6.12-lsmid.patch -O /tmp/nova-lsmid.patch
+            patch -p1 -F 3 < /tmp/nova-lsmid.patch && echo ">>> SukiSU-Nova 6.12 lsmid 兼容补丁已应用"
           elif [[ ${{ github.event.inputs.ksu_type }} == "bakasu" ]]; then
             echo "正在配置BakaSU（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
             BAKASU_COMMIT="10cada74698ccf7eed04d0e38bc7d624e5f54395"

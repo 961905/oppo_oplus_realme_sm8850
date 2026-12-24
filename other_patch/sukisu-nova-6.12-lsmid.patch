@@ -1,0 +1,20 @@
+diff --git a/kernel/hook/lsm_hook.c b/kernel/hook/lsm_hook.c
+index cf05225..a696cc0 100644
+--- a/kernel/hook/lsm_hook.c
++++ b/kernel/hook/lsm_hook.c
+@@ -188,7 +188,14 @@ static struct security_hook_list ksu_hooks[] = {
+ 
+ void __init ksu_lsm_hook_init(void)
+ {
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++    /* 6.12+ changed the 3rd argument from `const char *` to
++     * `const struct lsm_id *`; provide a proper lsm_id like
++     * pershoot/KernelSU-Next does. The core only stores the
++     * pointer, so id = 0 is fine. */
++    static const struct lsm_id ksu_lsm_id = { .name = "ksu", .id = 0 };
++    security_add_hooks(ksu_hooks, ARRAY_SIZE(ksu_hooks), &ksu_lsm_id);
++#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+     security_add_hooks(ksu_hooks, ARRAY_SIZE(ksu_hooks), "ksu");
+ #else
+     // https://elixir.bootlin.com/linux/v4.10.17/source/include/linux/lsm_hooks.h#L1892
