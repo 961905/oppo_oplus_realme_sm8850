@@ -142,10 +142,10 @@ if [[ "$KSU_BRANCH" == "y" || "$KSU_BRANCH" == "Y" ]]; then
   git fetch --depth=1 origin "$SUKISU_NOVA_COMMIT"
   git checkout --detach "$SUKISU_NOVA_COMMIT"
   echo ">>> SukiSU-Nova 固定提交: $(git rev-parse --short HEAD)"
-  cd ..
   # 6.12 内核 security_add_hooks 第三参数为 const struct lsm_id *，补丁兼容
   wget -q https://github.com/cctv18/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/sukisu-nova-6.12-lsmid.patch -O /tmp/nova-lsmid.patch || wget -q https://github.com/961905/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/sukisu-nova-6.12-lsmid.patch -O /tmp/nova-lsmid.patch
   patch -p1 -F 3 < /tmp/nova-lsmid.patch && echo ">>> SukiSU-Nova 6.12 lsmid 兼容补丁已应用"
+  cd ..
 elif [[ $KSU_BRANCH == [rR] ]]; then
   echo ">>> 拉取 BakaSU 并设置版本（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
   BAKASU_COMMIT="10cada74698ccf7eed04d0e38bc7d624e5f54395"

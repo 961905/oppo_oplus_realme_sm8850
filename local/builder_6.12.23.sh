@@ -139,7 +139,7 @@ if [[ "$KSU_BRANCH" == "y" || "$KSU_BRANCH" == "Y" ]]; then
   curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" | bash -s 4bec532dd447e2852aa8932afa768255350c103a
   # 6.12 内核 security_add_hooks 第三参数为 const struct lsm_id *，补丁兼容
   wget -q https://github.com/cctv18/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/sukisu-nova-6.12-lsmid.patch -O /tmp/nova-lsmid.patch || wget -q https://github.com/961905/oppo_oplus_realme_sm8850/raw/refs/heads/main/other_patch/sukisu-nova-6.12-lsmid.patch -O /tmp/nova-lsmid.patch
-  patch -p1 -F 3 < /tmp/nova-lsmid.patch && echo ">>> SukiSU-Nova 6.12 lsmid 兼容补丁已应用"
+  patch -p1 -d KernelSU -F 3 < /tmp/nova-lsmid.patch && echo ">>> SukiSU-Nova 6.12 lsmid 兼容补丁已应用"
   echo 'CONFIG_KSU_FULL_NAME_FORMAT="%TAG_NAME%-%COMMIT_SHA%@cctv18"' >> ./common/arch/arm64/configs/gki_defconfig
 elif [[ $KSU_BRANCH == [rR] ]]; then
   echo ">>> 拉取 BakaSU 并设置版本（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
